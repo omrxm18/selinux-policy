@@ -46,6 +46,7 @@ tmpdir := tmp
 tags := tags
 endif
 
+<<<<<<< HEAD
 # executable paths
 BINDIR ?= /usr/bin
 SBINDIR ?= /usr/sbin
