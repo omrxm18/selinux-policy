@@ -141,6 +141,8 @@ gen_require(`
 
 type code_exec_t;
 files_type(code_exec_t)
+type widevine_cdm_t;
+userdom_user_home_content(widevine_cdm_t)
 
 allow staff_wm_t xdg_data_t:dir { add_name getattr open read remove_name search write };
 allow staff_wm_t xdg_data_t:file {
@@ -322,6 +324,10 @@ allow staff_t git_home_t:file map;
 allow staff_t xdg_cache_t:file execute;
 dev_rw_generic_usb_dev(staff_t)
 systemd_connect_machined(staff_t)
+manage_dirs_pattern(staff_t, widevine_cdm_t, widevine_cdm_t)
+manage_files_pattern(staff_t, widevine_cdm_t, widevine_cdm_t)
+allow staff_t widevine_cdm_t:file { map execute };
+filetrans_pattern(staff_t, xdg_config_t, widevine_cdm_t, dir, "WidevineCdm")
 
 allow staff_t code_exec_t:file { 
     execute execute_no_trans getattr lock map open
