@@ -1,0 +1,9 @@
+HOME_DIR/\.config/google-chrome/WidevineCdm(/.*)?               gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/chromium/WidevineCdm(/.*)?                    gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/microsoft-edge/WidevineCdm(/.*)?              gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/BraveSoftware/Brave-Browser/WidevineCdm(/.*)? gen_context(system_u:object_r:widevine_cdm_t,s0)
+
+HOME_DIR/\.config/vivaldi/WidevineCdm(/.*)?					gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/opera/WidevineCdm(/.*)?					gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/thorium/WidevineCdm(/.*)?					gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.mozilla/firefox(/.*)?/gmp-widevinecdm(/.*)?		gen_context(system_u:object_r:widevine_cdm_t,s0)

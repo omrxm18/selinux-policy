@@ -1,0 +1,17 @@
+policy_module(widevine)
+
+########################################
+#
+# Declarations
+#
+
+## <desc>
+##	<p>
+##	Determine whether attempts by
+##	wine to mmap low regions should
+##	be silently blocked.
+##	</p>
+## </desc>
+
+type widevine_cdm_t;
+userdom_user_home_content(widevine_cdm_t)

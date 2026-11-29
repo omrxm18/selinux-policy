@@ -58,7 +58,6 @@ HOME_DIR/\.docker(/.*)?		gen_context(system_u:object_r:container_conf_home_t,s0)
 
 /run/incus(/.*)?		gen_context(system_u:object_r:container_runtime_t,s0)
 /run/ipcns(/.*)?		gen_context(system_u:object_r:container_runtime_t,s0)
-/run/lxc(/.*)?			gen_context(system_u:object_r:container_runtime_t,s0)
 /run/pidns(/.*)?		gen_context(system_u:object_r:container_runtime_t,s0)
 /run/userns(/.*)?		gen_context(system_u:object_r:container_runtime_t,s0)
 /run/utsns(/.*)?		gen_context(system_u:object_r:container_runtime_t,s0)
@@ -106,8 +105,6 @@ HOME_DIR/\.docker(/.*)?		gen_context(system_u:object_r:container_conf_home_t,s0)
 /var/lib/incus/storage-pools/[^/]+/containers(/.*)?		gen_context(system_u:object_r:container_file_t,s0)
 /var/lib/incus/storage-pools/[^/]+/containers/.*/rootfs(/.*)?	<<none>>
 /var/lib/incus/storage-pools/[^/]+/virtual-machines/.*		<<none>>
-
-/var/lib/lxc(/.*)?		gen_context(system_u:object_r:container_var_lib_t,s0)
 
 /var/lib/kubelet(/.*)?		gen_context(system_u:object_r:container_var_lib_t,s0)
 /var/lib/kubelet/device-plugins(/.*)?		gen_context(system_u:object_r:container_file_t,s0)

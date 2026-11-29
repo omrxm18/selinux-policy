@@ -18,6 +18,11 @@
 /opt/google/chrome-unstable/google-chrome		--	gen_context(system_u:object_r:chromium_exec_t,s0)
 /opt/google/chrome-unstable/nacl_helper_bootstrap	--	gen_context(system_u:object_r:chromium_naclhelper_exec_t,s0)
 
+/opt/brave-[^/]*/brave					 	--	gen_context(system_u:object_r:chromium_exec_t,s0)
+/opt/brave-[^/]*/brave-browser					--	gen_context(system_u:object_r:chromium_exec_t,s0)
+/opt/brave-[^/]*/chrome-sandbox					--	gen_context(system_u:object_r:chromium_sandbox_exec_t,s0)
+/opt/brave-[^/]*/chromium_crashpad_handler		--	gen_context(system_u:object_r:chromium_exec_t,s0)
+
 /opt/microsoft/msedge/msedge				--	gen_context(system_u:object_r:chromium_exec_t,s0)
 /opt/microsoft/msedge/microsoft-edge			--	gen_context(system_u:object_r:chromium_exec_t,s0)
 /opt/microsoft/msedge/msedge-sandbox			--	gen_context(system_u:object_r:chromium_sandbox_exec_t,s0)
@@ -33,8 +38,10 @@
 /usr/lib/chromium-browser/nacl_helper_bootstrap		--	gen_context(system_u:object_r:chromium_naclhelper_exec_t,s0)
 
 HOME_DIR/\.cache/chromium(/.*)?					gen_context(system_u:object_r:chromium_xdg_cache_t,s0)
+HOME_DIR/\.cache/BraveBrowser(/.*)?					gen_context(system_u:object_r:chromium_xdg_cache_t,s0)
 HOME_DIR/\.cache/google-chrome(/.*)?				gen_context(system_u:object_r:chromium_xdg_cache_t,s0)
 HOME_DIR/\.cache/microsoft-edge(/.*)?				gen_context(system_u:object_r:chromium_xdg_cache_t,s0)
 HOME_DIR/\.config/chromium(/.*)?				gen_context(system_u:object_r:chromium_xdg_config_t,s0)
 HOME_DIR/\.config/google-chrome(/.*)?				gen_context(system_u:object_r:chromium_xdg_config_t,s0)
+HOME_DIR/\.config/BraveBrowser(/.*)?					gen_context(system_u:object_r:chromium_xdg_config_t,s0)
 HOME_DIR/\.config/microsoft-edge(/.*)?				gen_context(system_u:object_r:chromium_xdg_config_t,s0)

@@ -33,13 +33,13 @@ logging_log_file(plymouthd_var_log_t)
 # Daemon local policy
 #
 
-allow plymouthd_t self:capability { sys_admin sys_tty_config };
+allow plymouthd_t self:capability { sys_admin sys_tty_config sys_chroot };
 dontaudit plymouthd_t self:capability { dac_override net_admin };
 allow plymouthd_t self:capability2 { checkpoint_restore block_suspend };
 allow plymouthd_t self:process { signal };
 allow plymouthd_t self:fifo_file rw_fifo_file_perms;
 allow plymouthd_t self:unix_stream_socket create_stream_socket_perms;
-allow plymouthd_t self:netlink_kobject_uevent_socket { bind create getattr setopt getopt };
+allow plymouthd_t self:netlink_kobject_uevent_socket { bind create getattr setopt getopt write read };
 
 manage_dirs_pattern(plymouthd_t, plymouthd_spool_t, plymouthd_spool_t)
 manage_files_pattern(plymouthd_t, plymouthd_spool_t, plymouthd_spool_t)
@@ -65,6 +65,9 @@ kernel_read_ring_buffer(plymouthd_t)
 kernel_read_system_state(plymouthd_t)
 kernel_request_load_module(plymouthd_t)
 kernel_change_ring_buffer_level(plymouthd_t)
+
+init_signal(plymouthd_t)
+init_unix_stream_socket_connectto(plymouthd_t)
 
 dev_rw_dri(plymouthd_t)
 dev_rw_input_dev(plymouthd_t)

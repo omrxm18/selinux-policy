@@ -41,6 +41,8 @@ ifndef(`enable_mls',`
 allow sysadm_t self:netlink_route_socket rw_netlink_socket_perms;
 # for debugging BPF programs
 allow sysadm_t self:capability2 bpf;
+allow sysadm_t self:process execmem;
+allow sysadm_t self:netlink_netfilter_socket { bind create getopt read write };
 
 corecmd_exec_shell(sysadm_t)
 
@@ -1229,6 +1231,10 @@ optional_policy(`
 
 optional_policy(`
 	zfs_admin(sysadm_t, sysadm_r)
+')
+
+optional_policy(`
+	lxc_run(sysadm_t, sysadm_r)
 ')
 
 ifndef(`distro_redhat',`

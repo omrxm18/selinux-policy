@@ -1,0 +1,9 @@
+/usr/bin/lxc-.*				--		gen_context(system_u:object_r:lxc_exec_t,s0)
+/usr/share/lxc/hooks/.*		--		gen_context(system_u:object_r:lxc_exec_t,s0)
+/usr/share/lxc/templates/.*	--		gen_context(system_u:object_r:lxc_exec_t,s0)
+/usr/lib/lxc/rootfs(/.*)?			gen_context(system_u:object_r:lxc_rootfs_t,s0)
+
+/var/lib/lxc(/.*)?					gen_context(system_u:object_r:lxc_var_lib_t,s0)
+/var/lib/lxc/[^/]+/rootfs(/.*)?		gen_context(system_u:object_r:lxc_rootfs_t,s0)
+
+/run/lxc(/.*)?						gen_context(system_u:object_r:lxc_runtime_t,s0)

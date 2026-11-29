@@ -113,6 +113,8 @@ allow chromium_t self:netlink_kobject_uevent_socket client_stream_socket_perms;
 allow chromium_t self:user_namespace create;
 # cap_userns sys_admin for the sandbox
 allow chromium_t self:cap_userns { sys_admin sys_chroot sys_ptrace };
+# for the crash handler
+allow chromium_t self:process ptrace;
 
 allow chromium_t chromium_exec_t:file execute_no_trans;
 
@@ -137,6 +139,9 @@ userdom_user_runtime_filetrans(chromium_t, chromium_tmp_t, { file sock_file })
 manage_files_pattern(chromium_t, chromium_tmpfs_t, chromium_tmpfs_t)
 allow chromium_t chromium_tmpfs_t:file map;
 fs_tmpfs_filetrans(chromium_t, chromium_tmpfs_t, file)
+
+widevine_cdm_execute(chromium_t, chromium_xdg_config_t)
+widevine_cdm_manage(chromium_t)
 
 manage_files_pattern(chromium_t, chromium_xdg_config_t, chromium_xdg_config_t)
 allow chromium_t chromium_xdg_config_t:file map;

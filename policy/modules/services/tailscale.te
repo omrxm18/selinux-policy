@@ -1,0 +1,128 @@
+policy_module(tailscale)
+
+########################################
+#
+# Declarations
+#
+
+type tailscaled_t;
+type tailscaled_exec_t;
+application_domain(tailscaled_t, tailscaled_exec_t)
+init_daemon_domain(tailscaled_t, tailscaled_exec_t)
+
+type tailscale_t;
+type tailscale_exec_t;
+application_domain(tailscale_t, tailscale_exec_t)
+
+
+type tailscaled_runtime_t;
+files_runtime_file(tailscaled_runtime_t)
+
+type tailscaled_var_lib_t;
+files_type(tailscaled_var_lib_t)
+
+########################################
+#
+# Local client policy
+#
+
+allow tailscale_t self:process { getsched signal };
+allow tailscale_t tailscaled_runtime_t:dir search;
+allow tailscale_t tailscaled_runtime_t:sock_file write;
+allow tailscale_t tailscaled_t:unix_stream_socket connectto;
+
+userdom_use_user_ptys(tailscale_t)
+
+xdg_read_data_files(tailscale_t)
+xdg_search_data_dirs(tailscale_t)
+
+########################################
+#
+# Local daemon policy
+#
+
+allow tailscaled_t self:capability { net_admin net_raw net_bind_service };
+allow tailscaled_t self:process { signal_perms getsched };
+allow tailscaled_t self:unix_stream_socket create_stream_socket_perms;
+allow tailscaled_t self:unix_dgram_socket create_socket_perms;
+allow tailscaled_t self:tcp_socket create_stream_socket_perms;
+allow tailscaled_t self:udp_socket create_socket_perms;
+allow tailscaled_t self:tun_socket create_socket_perms;
+allow tailscaled_t self:netlink_route_socket create_netlink_socket_perms;
+allow tailscaled_t self:netlink_netfilter_socket create_socket_perms;
+allow tailscaled_t self:netlink_generic_socket { bind create getattr getopt read setopt write };
+allow tailscaled_t self:fifo_file { getattr write read };
+allow tailscaled_t self:rawip_socket { create read write setopt };
+
+manage_dirs_pattern(tailscaled_t, tailscaled_runtime_t, tailscaled_runtime_t)
+manage_sock_files_pattern(tailscaled_t, tailscaled_runtime_t, tailscaled_runtime_t)
+manage_dirs_pattern(tailscaled_t, tailscaled_var_lib_t, tailscaled_var_lib_t)
+manage_files_pattern(tailscaled_t, tailscaled_var_lib_t, tailscaled_var_lib_t)
+
+corenet_rw_tun_tap_dev(tailscaled_t)
+logging_send_syslog_msg(tailscaled_t)
+miscfiles_read_localization(tailscaled_t)
+sysnet_dns_name_resolve(tailscaled_t)
+
+gen_require(`
+    type NetworkManager_etc_t;
+    type systemd_unit_t, systemd_user_unit_t;
+    type udev_rules_t, wireguard_etc_t;
+')
+allow tailscaled_t NetworkManager_etc_t:dir list_dir_perms;
+allow tailscaled_t systemd_unit_t:dir { getattr open read search watch watch_reads };
+allow tailscaled_t systemd_user_unit_t:dir { getattr open read search watch watch_reads };
+allow tailscaled_t udev_rules_t:dir { getattr open read watch watch_reads };
+allow tailscaled_t wireguard_etc_t:dir { getattr open read search watch watch_reads };
+allow tailscaled_t wireguard_etc_t:file getattr;
+
+networkmanager_dbus_chat(tailscaled_t)
+networkmanager_watch_etc_dirs(tailscaled_t)
+
+bind_read_config(tailscaled_t)
+
+clock_read_adjtime(tailscaled_t)
+
+corecmd_check_exec_bin_files(tailscaled_t)
+corecmd_search_bin(tailscaled_t)
+
+corenet_tcp_bind_generic_node(tailscaled_t)
+corenet_tcp_connect_http_port(tailscaled_t)
+corenet_udp_bind_generic_node(tailscaled_t)
+corenet_sctp_bind_all_unreserved_ports(tailscaled_t)
+
+dbus_list_system_bus_runtime(tailscaled_t)
+dbus_read_config(tailscaled_t)
+dbus_system_bus_client(tailscaled_t)
+
+dev_read_sysfs(tailscaled_t)
+
+dnsmasq_read_config(tailscaled_t)
+
+files_read_etc_files(tailscaled_t)
+files_read_etc_runtime_files(tailscaled_t)
+files_search_mnt(tailscaled_t)
+files_search_var_lib(tailscaled_t)
+
+firewalld_read_config_files(tailscaled_t)
+
+init_getattr_generic_units_files(tailscaled_t)
+init_read_generic_units_symlinks(tailscaled_t)
+init_read_state(tailscaled_t)
+
+iptables_exec(tailscaled_t)
+
+kernel_read_net_sysctls(tailscaled_t)
+kernel_read_network_state(tailscaled_t)
+kernel_read_network_state_symlinks(tailscaled_t)
+kernel_read_system_state(tailscaled_t)
+kernel_rw_net_sysctls(tailscaled_t)
+kernel_search_fs_sysctls(tailscaled_t)
+
+miscfiles_search_tls_privkey_dirs(tailscaled_t)
+miscfiles_read_generic_certs(tailscaled_t)
+
+systemd_getattr_updated_runtime(tailscaled_t)
+systemd_read_user_runtime_units_files(tailscaled_t)
+
+sysnet_watch_config_dir(tailscaled_t)

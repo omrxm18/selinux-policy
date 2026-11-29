@@ -1,0 +1,339 @@
+policy_module(lxc)
+
+## <desc>
+## <p>
+## Allow lxc containers to manage cgroup
+## directories and files.
+## </p>
+## </desc>
+gen_tunable(lxc_manage_cgroup, false)
+
+########################################
+#
+# Declarations
+#
+
+type lxc_t;
+domain_type(lxc_t)
+
+type lxc_container_t;
+domain_type(lxc_container_t)
+
+type lxc_rootfs_t;
+files_type(lxc_rootfs_t)
+
+type lxc_var_lib_t;
+files_type(lxc_var_lib_t)
+
+type lxc_exec_t;
+application_domain(lxc_t, lxc_exec_t)
+
+type lxc_runtime_t;
+files_runtime_file(lxc_runtime_t)
+
+########################################
+#
+# Local policy
+#
+
+domain_auto_transition_pattern(lxc_t, lxc_rootfs_t, lxc_container_t)
+
+manage_dirs_pattern(lxc_t, lxc_var_lib_t, lxc_var_lib_t)
+manage_files_pattern(lxc_t, lxc_var_lib_t, lxc_var_lib_t)
+manage_dirs_pattern(lxc_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_files_pattern(lxc_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_lnk_files_pattern(lxc_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_dirs_pattern(lxc_t, lxc_runtime_t, lxc_runtime_t)
+manage_files_pattern(lxc_t, lxc_runtime_t, lxc_runtime_t)
+
+can_exec(lxc_t, lxc_rootfs_t)
+modutils_exec(lxc_t)
+
+fs_manage_tmpfs_chr_files(lxc_t)
+fs_manage_tmpfs_symlinks(lxc_t)
+fs_mounton_tmpfs(lxc_t)
+fs_remount_tmpfs(lxc_t)
+fs_getattr_xattr_fs(lxc_t)
+fs_mounton_fusefs(lxc_t)
+fs_mounton_hugetlbfs_dirs(lxc_t)
+fs_unmount_xattr_fs(lxc_t)
+fs_mount_tmpfs(lxc_t)
+fs_mounton_tmpfs_files(lxc_t)
+fs_mount_cgroup(lxc_t)
+fs_remount_fusefs(lxc_t)
+fs_getattr_fusefs(lxc_t)
+fs_getattr_cgroup(lxc_t)
+fs_read_nsfs_files(lxc_t)
+fs_manage_tmpfs_dirs(lxc_t)
+fs_manage_tmpfs_files(lxc_t)
+fs_mounton_cgroup(lxc_t)
+# lxc creates and manages the cgroups of the containers it starts
+fs_manage_cgroup_dirs(lxc_t)
+fs_manage_cgroup_files(lxc_t)
+
+miscfiles_getattr_localization(lxc_t)
+miscfiles_read_localization(lxc_t)
+
+logging_search_logs(lxc_t)
+
+userdom_use_user_ptys(lxc_t)
+userdom_search_user_home_dirs(lxc_t)
+userdom_list_user_home_content(lxc_t)
+
+files_mounton_runtime_dirs(lxc_t)
+files_mounton_tmp(lxc_t)
+files_mounton_root(lxc_t)
+files_mounton_mnt(lxc_t)
+files_read_usr_files(lxc_t)
+files_search_mnt(lxc_t)
+files_search_boot(lxc_t)
+files_search_tmp(lxc_t)
+files_search_kernel_modules(lxc_t)
+files_runtime_filetrans(lxc_t, lxc_runtime_t, { dir file })
+files_var_lib_filetrans(lxc_t, lxc_var_lib_t, { dir file lnk_file })
+
+term_list_ptys(lxc_t)
+term_mount_devpts(lxc_t)
+term_use_generic_ptys(lxc_t)
+term_use_ptmx(lxc_t)
+term_setattr_generic_ptys(lxc_t)
+
+dev_mounton_sysfs_dirs(lxc_t)
+dev_read_urand(lxc_t)
+dev_mount_sysfs(lxc_t)
+dev_unmount_sysfs(lxc_t)
+dev_list_sysfs(lxc_t)
+dev_mounton(lxc_t)
+
+userdom_search_user_runtime_root(lxc_t)
+
+kernel_dontaudit_request_load_module(lxc_t)
+kernel_mount_proc(lxc_t)
+kernel_remount_proc(lxc_t)
+kernel_unmount_proc(lxc_t)
+kernel_mounton_sysctl_dirs(lxc_t)
+kernel_mounton_proc_dirs(lxc_t)
+kernel_mounton_net_sysctl_dirs(lxc_t)
+kernel_mounton_sysctl_files(lxc_t)
+kernel_mounton_kernel_sysctl_dirs(lxc_t)
+kernel_mounton_kernel_sysctl_files(lxc_t)
+kernel_search_fs_sysctls(lxc_t)
+kernel_read_kernel_sysctls(lxc_t)
+kernel_read_system_state(lxc_t)
+
+init_read_state(lxc_t)
+init_search_runtime(lxc_t)
+
+corecmd_check_exec_shell(lxc_t)
+corecmd_bin_entry_type(lxc_t)
+corecmd_search_bin(lxc_t)
+corecmd_shell_entry_type(lxc_t)
+
+allow lxc_t lxc_rootfs_t:{ file dir } mounton;
+allow lxc_t lxc_rootfs_t:filesystem { mount unmount remount associate };
+
+allow lxc_t lxc_container_t:process { sigkill signull signal sigstop getattr rlimitinh };
+allow lxc_t lxc_container_t:dir { search getattr read open };
+allow lxc_t lxc_container_t:file { read open getattr };
+allow lxc_t lxc_container_t:lnk_file { read getattr };
+
+allow lxc_t self:capability { dac_override sys_admin net_admin setgid setpcap sys_chroot };
+allow lxc_t self:capability2 bpf;
+
+allow lxc_t self:netlink_route_socket { create setopt bind getattr write read nlmsg_write nlmsg_read };
+allow lxc_t self:udp_socket { create ioctl };
+allow lxc_t self:tcp_socket { create ioctl };
+allow lxc_t self:unix_stream_socket connectto;
+allow lxc_t self:unix_dgram_socket { create ioctl bind getopt setopt };
+allow lxc_t self:netlink_kobject_uevent_socket { create getopt setopt };
+
+allow lxc_t self:bpf { prog_load prog_run };
+allow lxc_t self:process { setexec setkeycreate signull sigkill signal setsched getcap };
+allow lxc_t self:fifo_file { read write getattr };
+
+gen_require(`
+	type tmpfs_t, sysfs_t;
+')
+allow lxc_t sysfs_t:file { read open getattr ioctl };
+allow lxc_t sysfs_t:lnk_file read;
+allow lxc_t tmpfs_t:sock_file create;
+allow lxc_t tmpfs_t:file { map execute execute_no_trans };
+
+gen_require(`
+	type systemd_unit_t, proc_net_t;
+')
+allow lxc_t systemd_unit_t:dir getattr;
+allow lxc_t proc_net_t:lnk_file read;
+
+gen_require(`
+	type sysctl_t;
+	type sysctl_fs_t;
+')
+allow lxc_t sysctl_net_t:file { open read write };
+allow lxc_t sysctl_net_t:dir { search getattr read mounton open };
+allow lxc_t sysctl_t:file read;
+allow lxc_t sysctl_fs_t:file read;
+
+allow lxc_t lxc_exec_t:file execute_no_trans;
+
+gen_require(`
+	type binfmt_misc_fs_t, configfs_t;
+	type pstore_t, tracefs_t;
+	type bpf_t, devpts_t;
+	type debugfs_t, user_runtime_t;
+')
+allow lxc_t { binfmt_misc_fs_t bpf_t configfs_t devpts_t debugfs_t pstore_t tracefs_t }:dir { mounton read };
+allow lxc_t user_runtime_t:dir { mounton search };
+
+dontaudit lxc_t self:capability { sys_module dac_read_search fsetid };
+dontaudit lxc_t self:capability2 perfmon;
+
+########################################
+#
+# Local container policy
+#
+
+manage_dirs_pattern(lxc_container_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_files_pattern(lxc_container_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_lnk_files_pattern(lxc_container_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_sock_files_pattern(lxc_container_t, lxc_rootfs_t, lxc_rootfs_t)
+manage_fifo_files_pattern(lxc_container_t, lxc_rootfs_t, lxc_rootfs_t)
+can_exec(lxc_container_t, lxc_rootfs_t)
+
+corenet_udp_bind_generic_node(lxc_container_t)
+corenet_tcp_bind_generic_node(lxc_container_t)
+corenet_udp_bind_dns_port(lxc_container_t)
+corenet_udp_bind_llmnr_port(lxc_container_t)
+corenet_udp_bind_howl_port(lxc_container_t)
+corenet_tcp_bind_dns_port(lxc_container_t)
+corenet_tcp_bind_llmnr_port(lxc_container_t)
+
+fs_getattr_xattr_fs(lxc_container_t)
+fs_mounton_tmpfs(lxc_container_t)
+fs_mounton_tmpfs_files(lxc_container_t)
+fs_mounton_cgroup_files(lxc_container_t)
+fs_mount_tmpfs(lxc_container_t)
+fs_unmount_tmpfs(lxc_container_t)
+fs_getattr_tmpfs(lxc_container_t)
+fs_manage_tmpfs_symlinks(lxc_container_t)
+fs_manage_tmpfs_dirs(lxc_container_t)
+fs_manage_tmpfs_files(lxc_container_t)
+dev_read_sysfs(lxc_container_t)
+fs_mount_cgroup(lxc_container_t)
+fs_unmount_cgroup(lxc_container_t)
+fs_getattr_all_fs(lxc_container_t)
+fs_search_fusefs(lxc_container_t)
+fs_watch_tmpfs_dirs(lxc_container_t)
+
+userdom_use_user_ptys(lxc_container_t)
+
+term_use_ptmx(lxc_container_t)
+term_use_generic_ptys(lxc_container_t)
+term_remount_devpts(lxc_container_t)
+term_list_ptys(lxc_container_t)
+
+dev_list_sysfs(lxc_container_t)
+dev_map_sysfs_files(lxc_container_t)
+dev_getattr_sysfs(lxc_container_t)
+dev_read_urand(lxc_container_t)
+dev_mounton_sysfs_dirs(lxc_container_t)
+
+kernel_mounton_message_if(lxc_container_t)
+kernel_read_kernel_sysctls(lxc_container_t)
+kernel_search_fs_sysctls(lxc_container_t)
+kernel_mount_proc(lxc_container_t)
+kernel_rw_vm_sysctls(lxc_container_t)
+kernel_unmount_proc(lxc_container_t)
+kernel_getattr_proc(lxc_container_t)
+kernel_mounton_sysctl_dirs(lxc_container_t)
+kernel_mounton_sysctl_files(lxc_container_t)
+kernel_search_key(lxc_container_t)
+kernel_rw_kernel_sysctl(lxc_container_t)
+kernel_rw_fs_sysctls(lxc_container_t)
+kernel_rw_net_sysctls(lxc_container_t)
+kernel_rw_unix_sysctls(lxc_container_t)
+kernel_mounton_proc_dirs(lxc_container_t)
+kernel_read_system_state(lxc_container_t)
+kernel_getattr_core_if(lxc_container_t)
+kernel_link_key(lxc_container_t)
+
+allow lxc_container_t lxc_rootfs_t:dir watch;
+
+allow lxc_container_t lxc_t:fd use;
+
+allow lxc_container_t self:capability { dac_override setgid setpcap sys_chroot sys_admin net_admin sys_resource ipc_lock sys_boot dac_read_search
+														setfcap sys_ptrace mknod fsetid setuid chown kill fowner sys_tty_config audit_write};
+allow lxc_container_t self:capability2 { checkpoint_restore bpf perfmon audit_read };
+allow lxc_container_t self:process { signull sigkill signal sigstop getsched setsched getcap setcap setrlimit setpgid };
+allow lxc_container_t self:bpf { prog_load prog_run map_create map_read map_write };
+allow lxc_container_t self:cap_userns { sys_admin sys_ptrace };
+
+allow lxc_container_t self:unix_stream_socket { create_stream_socket_perms connectto };
+allow lxc_container_t self:unix_dgram_socket { create_socket_perms lock sendto };
+allow lxc_container_t self:netlink_route_socket { create setopt getopt bind getattr write read nlmsg_write nlmsg_read };
+allow lxc_container_t self:udp_socket { create ioctl read write bind setopt getopt getattr };
+allow lxc_container_t self:tcp_socket { create ioctl read write bind setopt getopt getattr listen accept };
+allow lxc_container_t self:netlink_audit_socket { create getattr setopt read write getopt bind nlmsg_relay nlmsg_read nlmsg_write };
+allow lxc_container_t self:netlink_generic_socket { create getopt setopt bind getattr read write };
+allow lxc_container_t self:netlink_netfilter_socket { create getopt setopt bind getattr read write };
+allow lxc_container_t self:netlink_kobject_uevent_socket { create getopt setopt bind getattr read };
+allow lxc_container_t self:user_namespace create;
+# allow systemd socket activation inside the container.
+allow lxc_container_t self:fifo_file { read write getattr ioctl };
+
+# keyrings created by lxc-start before the transition
+# weakly validated, check first
+allow lxc_container_t self:key { create view read write search link setattr };
+
+# a container running systemd as init manages its own cgroup subtree, so off by default
+tunable_policy(`lxc_manage_cgroup',`
+	fs_manage_cgroup_dirs(lxc_container_t)
+	fs_manage_cgroup_files(lxc_container_t)
+')
+
+allow lxc_container_t lxc_rootfs_t:file entrypoint;
+allow lxc_container_t lxc_rootfs_t:dir mounton;
+allow lxc_container_t lxc_t:key { view read write search link setattr };
+
+gen_require(`
+	type tmpfs_t;
+')
+allow lxc_container_t tmpfs_t:sock_file { create getattr setattr read write unlink };
+allow lxc_container_t tmpfs_t:fifo_file { create getattr read write open unlink };
+allow lxc_container_t tmpfs_t:chr_file { read write open getattr ioctl unlink create setattr };
+allow lxc_container_t tmpfs_t:blk_file create;
+allow lxc_container_t tmpfs_t:file { watch map };
+
+gen_require(`
+	type proc_t, proc_psi_t;
+	type sysctl_irq_t, system_map_t;
+	type mtrr_device_t;
+')
+allow lxc_container_t proc_t:dir read;
+allow lxc_container_t proc_t:file read;
+allow lxc_container_t proc_net_t:lnk_file read;
+allow lxc_container_t proc_kmsg_t:file getattr;
+allow lxc_container_t proc_psi_t:dir search;
+allow lxc_container_t proc_psi_t:file { open read getattr };
+
+allow lxc_container_t sysfs_t:file read_file_perms;
+allow lxc_container_t sysfs_t:lnk_file read;
+allow lxc_container_t sysfs_t:dir mounton;
+
+gen_require(`
+	type cgroup_t;
+')
+allow lxc_container_t cgroup_t:filesystem remount;
+allow lxc_container_t cgroup_t:file watch;
+
+allow lxc_container_t nsfs_t:file { getattr read open };
+
+allow lxc_container_t devpts_t:chr_file { setattr watch watch_reads };
+
+# allow namespace creation needed for systemd unit isolation, etc..
+allow lxc_container_t { proc_t sysfs_t tmpfs_t devpts_t fs_t hugetlbfs_t }:filesystem { mount unmount remount };
+allow lxc_container_t { sysctl_t sysctl_kernel_t }:{ dir file } mounton;
+allow lxc_container_t sysctl_irq_t:dir { getattr mounton };
+allow lxc_container_t { proc_kmsg_t proc_kcore_t system_map_t mtrr_device_t }:file mounton;
+allow lxc_container_t { system_map_t mtrr_device_t }:file getattr;
+allow lxc_container_t proc_t:file ioctl;

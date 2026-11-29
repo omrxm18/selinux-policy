@@ -79,12 +79,13 @@ xdg_cache_content(mozilla_xdg_cache_t)
 
 allow mozilla_t self:capability { setgid setuid sys_nice };
 allow mozilla_t self:cap_userns { sys_admin sys_chroot sys_ptrace };
-allow mozilla_t self:process { setcap setrlimit setsched sigkill signal };
+allow mozilla_t self:process { getsched setcap getcap setrlimit setsched sigkill signal };
 allow mozilla_t self:user_namespace create;
 allow mozilla_t self:fifo_file rw_fifo_file_perms;
 allow mozilla_t self:shm create_shm_perms;
 allow mozilla_t self:sem create_sem_perms;
 allow mozilla_t self:socket create_socket_perms;
+allow mozilla_t self:netlink_route_socket nlmsg_write;
 allow mozilla_t self:unix_stream_socket { accept listen };
 
 allow mozilla_t mozilla_plugin_t:unix_stream_socket rw_socket_perms;
@@ -111,6 +112,8 @@ files_tmp_filetrans(mozilla_t, mozilla_tmp_t, { file dir })
 # for /run/user/$UID
 userdom_user_runtime_filetrans(mozilla_t, mozilla_tmp_t, sock_file)
 
+allow mozilla_t mozilla_tmpfs_t:file mounton;
+
 manage_files_pattern(mozilla_t, mozilla_tmpfs_t, mozilla_tmpfs_t)
 manage_lnk_files_pattern(mozilla_t, mozilla_tmpfs_t, mozilla_tmpfs_t)
 manage_fifo_files_pattern(mozilla_t, mozilla_tmpfs_t, mozilla_tmpfs_t)
@@ -130,12 +133,15 @@ manage_dirs_pattern(mozilla_t, mozilla_xdg_cache_t, mozilla_xdg_cache_t)
 xdg_cache_filetrans(mozilla_t, mozilla_xdg_cache_t, dir)
 
 can_exec(mozilla_t, { mozilla_exec_t mozilla_plugin_rw_t mozilla_plugin_home_t })
+bubblewrap_exec(mozilla_t)
 
 kernel_read_device_sysctls(mozilla_t)
 kernel_read_kernel_sysctls(mozilla_t)
 kernel_read_network_state(mozilla_t)
 kernel_read_system_state(mozilla_t)
 kernel_read_net_sysctls(mozilla_t)
+kernel_read_sysctl(mozilla_t)
+kernel_read_psi(mozilla_t)
 
 corecmd_list_bin(mozilla_t)
 corecmd_exec_shell(mozilla_t)
@@ -166,6 +172,8 @@ corenet_tcp_connect_soundd_port(mozilla_t)
 
 corenet_sendrecv_speech_client_packets(mozilla_t)
 corenet_tcp_connect_speech_port(mozilla_t)
+corenet_tcp_connect_transproxy_port(mozilla_t)
+corenet_tcp_connect_all_unreserved_ports(mozilla_t)
 
 dev_getattr_sysfs_dirs(mozilla_t)
 dev_read_sysfs(mozilla_t)
@@ -174,6 +182,7 @@ dev_read_rand(mozilla_t)
 dev_read_urand(mozilla_t)
 dev_rw_dri(mozilla_t)
 dev_write_sound(mozilla_t)
+dev_watch_dev_dirs(mozilla_t)
 
 domain_dontaudit_read_all_domains_state(mozilla_t)
 
@@ -186,12 +195,30 @@ files_read_var_files(mozilla_t)
 files_read_var_lib_files(mozilla_t)
 files_read_var_symlinks(mozilla_t)
 files_dontaudit_getattr_boot_dirs(mozilla_t)
+files_map_etc_files(mozilla_t)
+files_map_var_lib_files(mozilla_t)
+files_mounton_tmp(mozilla_t)
+files_mounton_root(mozilla_t)
+files_watch_var_lib_dirs(mozilla_t)
 
 fs_getattr_all_fs(mozilla_t)
+fs_get_xattr_fs_quotas(mozilla_t)
 fs_search_auto_mountpoints(mozilla_t)
 fs_list_inotifyfs(mozilla_t)
 fs_rw_tmpfs_files(mozilla_t)
+fs_mounton_tmpfs(mozilla_t)
+fs_mount_tmpfs(mozilla_t)
+fs_unmount_tmpfs(mozilla_t)
+fs_unmount_all_fs(mozilla_t)
+fs_search_cgroup_dirs(mozilla_t)
+fs_read_cgroup_files(mozilla_t)
+fs_getattr_nsfs_files(mozilla_t)
 
+libs_exec_lib_files(mozilla_t)
+init_dgram_send(mozilla_t)
+seutil_read_config(mozilla_t)
+
+term_mount_devpts(mozilla_t)
 term_dontaudit_getattr_pty_dirs(mozilla_t)
 
 auth_use_nsswitch(mozilla_t)
@@ -221,9 +248,12 @@ mozilla_run_plugin_config(mozilla_t, mozilla_roles)
 xdg_read_config_files(mozilla_t)
 xdg_read_data_files(mozilla_t)
 xdg_manage_downloads(mozilla_t)
+xdg_watch_config_dirs(mozilla_t)
+xdg_watch_data_dirs(mozilla_t)
 
 xserver_read_xkb_libs(mozilla_t)
 xserver_rw_mesa_shader_cache(mozilla_t)
+xserver_manage_mesa_shader_cache(mozilla_t)
 xserver_user_x_domain_template(mozilla, mozilla_t, mozilla_tmpfs_t)
 xserver_dontaudit_read_xdm_tmp_files(mozilla_t)
 xserver_dontaudit_getattr_xdm_tmp_sockets(mozilla_t)

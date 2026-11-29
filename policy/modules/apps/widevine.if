@@ -1,0 +1,41 @@
+## <summary>
+## WidevineCdm encrypted content blob.
+## </summary>
+
+#######################################
+## <summary>
+##	execute permissions on the WidevineCdm blob
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access
+##	</summary>
+## </param>
+#
+interface(`widevine_cdm_execute',`
+	gen_require(`
+		type widevine_cdm_t;
+	')
+
+	allow $1 widevine_cdm_t:file mmap_exec_file_perms;
+	filetrans_pattern($1, $2, widevine_cdm_t, dir, "WidevineCdm")
+')
+
+#######################################
+## <summary>
+##	rw (read, write) permissions on the WidevineCdm blob
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access
+##	</summary>
+## </param>
+#
+interface(`widevine_cdm_manage',`
+	gen_require(`
+		type widevine_cdm_t;
+	')
+
+	manage_dirs_pattern($1, widevine_cdm_t, widevine_cdm_t)
+	manage_files_pattern($1, widevine_cdm_t, widevine_cdm_t)
+')

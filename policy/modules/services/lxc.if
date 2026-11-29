@@ -1,0 +1,61 @@
+## <summary> LXC containers for linux.</summary>
+
+########################################
+## <summary>
+##	permit signals on lxc containers
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+#
+interface(`lxc_permit_signals',`
+	gen_require(`
+		type lxc_t;
+	')
+
+	allow $1 lxc_t:process signal;
+')
+
+########################################
+## <summary>
+##	Execute lxc in the lxc domain.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+#
+interface(`lxc_domtrans',`
+	gen_require(`
+		type lxc_t, lxc_exec_t;
+	')
+
+	domtrans_pattern($1, lxc_exec_t, lxc_t)
+')
+
+########################################
+## <summary>
+##	
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+## <param name="role">
+##  <summary>
+##  Role allowed access.
+##  </summary>
+## </param>
+#
+interface(`lxc_run',`
+	gen_require(`
+		type lxc_t, lxc_container_t;
+	')
+
+	lxc_domtrans($1)
+	role $2 types { lxc_t lxc_container_t };
+')

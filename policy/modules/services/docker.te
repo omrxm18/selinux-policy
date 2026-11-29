@@ -57,6 +57,8 @@ application_domain(dockerc_user_t, dockerc_exec_t)
 allow dockerd_t self:netlink_netfilter_socket create_socket_perms;
 allow dockerd_t self:netlink_xfrm_socket create_socket_perms;
 
+allow dockerd_t systemd_unit_t:dir getattr;
+
 init_write_runtime_socket(dockerd_t)
 container_runtime_named_socket_activation(dockerd_t)
 
@@ -156,6 +158,11 @@ container_stream_connect_system_containers(dockerc_t)
 allow dockerd_user_t self:netlink_netfilter_socket create_socket_perms;
 allow dockerd_user_t self:netlink_xfrm_socket create_socket_perms;
 
+# connect to the systemd-started dockerd running as dockerd_t
+allow dockerc_user_t dockerd_t:unix_stream_socket connectto;
+
+dontaudit dockerc_user_t xdg_data_t:lnk_file read;
+
 fs_getattr_fusefs(dockerd_user_t)
 fs_mount_fusefs(dockerd_user_t)
 fs_unmount_fusefs(dockerd_user_t)
@@ -234,3 +241,7 @@ kernel_dontaudit_search_network_sysctl(dockerc_user_t)
 xdg_search_data_dirs(dockerc_user_t)
 
 container_stream_connect_user_containers(dockerc_user_t)
+# docker reading its own config at ~/.docker/config.json
+container_read_home_config(dockerc_user_t)
+
+userdom_use_user_ptys(dockerc_user_t)

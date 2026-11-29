@@ -1,0 +1,43 @@
+## <summary>manage tailscaled daemon service.</summary>
+
+########################################
+## <summary>
+##	Execute tailscale in the tailscale domain.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+#
+interface(`tailscale_domtrans',`
+	gen_require(`
+		type tailscale_t, tailscale_exec_t;
+	')
+
+	domtrans_pattern($1, tailscale_exec_t, tailscale_t)
+')
+
+########################################
+## <summary>
+##	allow role to transition to tailscale
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+## <param name="role">
+##  <summary>
+##  Role allowed access.
+##  </summary>
+## </param>
+#
+interface(`tailscale_run',`
+	gen_require(`
+		type tailscale_t;
+	')
+
+	tailscale_domtrans($1)
+	role $2 types tailscale_t;
+')
