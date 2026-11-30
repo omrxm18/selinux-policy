@@ -818,6 +818,25 @@ interface(`ssh_read_user_home_files',`
 
 ########################################
 ## <summary>
+## Watch ssh user files
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domain allowed access.
+##	</summary>
+## </param>
+#
+interface(`ssh_watch_user_home_files',`
+	gen_require(`
+		type ssh_home_t;
+	')
+
+	userdom_read_user_home_content_files($1)
+	allow $1 ssh_home_t:file watch;
+')
+
+########################################
+## <summary>
 ##	Execute the ssh key generator in the ssh keygen domain.
 ## </summary>
 ## <param name="domain">
