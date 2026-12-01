@@ -7,3 +7,4 @@ HOME_DIR/\.config/vivaldi/WidevineCdm(/.*)?					gen_context(system_u:object_r:wi
 HOME_DIR/\.config/opera/WidevineCdm(/.*)?					gen_context(system_u:object_r:widevine_cdm_t,s0)
 HOME_DIR/\.config/thorium/WidevineCdm(/.*)?					gen_context(system_u:object_r:widevine_cdm_t,s0)
 HOME_DIR/\.mozilla/firefox(/.*)?/gmp-widevinecdm(/.*)?		gen_context(system_u:object_r:widevine_cdm_t,s0)
+HOME_DIR/\.config/mozilla/firefox(/.*)?/gmp-widevinecdm(/.*)?		gen_context(system_u:object_r:widevine_cdm_t,s0)
