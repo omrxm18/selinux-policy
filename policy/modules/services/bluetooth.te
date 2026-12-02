@@ -187,6 +187,7 @@ allow bluetooth_helper_t self:bluetooth_socket create_socket_perms;
 allow bluetooth_helper_t bluetooth_t:socket { read write };
 allow bluetooth_helper_t bluetooth_t:fd use;
 allow bluetooth_helper_t bluetooth_t:unix_stream_socket rw_socket_perms;
+allow bluetooth_helper_t self:capability net_admin;
 
 manage_dirs_pattern(bluetooth_helper_t, bluetooth_helper_tmp_t, bluetooth_helper_tmp_t)
 manage_files_pattern(bluetooth_helper_t, bluetooth_helper_tmp_t, bluetooth_helper_tmp_t)
@@ -211,6 +212,8 @@ files_read_etc_runtime_files(bluetooth_helper_t)
 files_read_usr_files(bluetooth_helper_t)
 files_dontaudit_list_default(bluetooth_helper_t)
 
+xdg_manage_cache(bluetooth_helper_t)
+
 term_dontaudit_use_all_ttys(bluetooth_helper_t)
 
 auth_use_nsswitch(bluetooth_helper_t)
@@ -222,6 +225,8 @@ locallogin_dontaudit_use_fds(bluetooth_helper_t)
 logging_send_syslog_msg(bluetooth_helper_t)
 
 miscfiles_read_localization(bluetooth_helper_t)
+
+userdom_setattr_user_ptys(bluetooth_helper_t)
 
 optional_policy(`
 	bluetooth_dbus_chat(bluetooth_helper_t)
